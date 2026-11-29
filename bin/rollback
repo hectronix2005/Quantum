@@ -79,6 +79,11 @@ main() {
   fi
 
   if [[ -n "$seco" ]]; then
+    if servicio_alcanzable; then
+      info "[seco] servicio $QFM_UNIT activo y alcanzable con systemctl --user"
+    else
+      aviso "[seco] systemctl --user no llega a $QFM_UNIT (¿sin bus de sesión o servicio parado?): el rollback de verdad no podría reiniciar"
+    fi
     info "[seco] haría: checkout $objetivo en $QFM_DIR, npm ci si cambia el lock, systemctl --user restart $QFM_UNIT, sonda $(url_sonda)"
     if [[ -n "$(g status --porcelain --untracked-files=no)" ]]; then
       aviso "[seco] $QFM_DIR tiene cambios sin commitear: el rollback de verdad se pararía"

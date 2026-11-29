@@ -22,7 +22,8 @@ Web de gestión de propiedades (Node + Express, Auth.js, MongoDB Atlas, un únic
 - **Artefacto:** la etiqueta git (el rollback hace checkout de ese commit en `~/services/quantum-fm` y `npm ci`
   si cambió `package-lock.json`). No hay imágenes Docker.
 - **Copia de la base:** el despliegue no la hace porque no hay migraciones; la copia es la semanal de arriba.
-- `bin/rollback --seco` — dice qué versión corre y a cuál volvería, y comprueba que existe. No toca nada.
+- `bin/rollback --seco` — dice qué versión corre y a cuál volvería, comprueba que existe y que `systemctl --user`
+  llega al servicio (los scripts ponen `XDG_RUNTIME_DIR` si falta, p. ej. desde cron o ssh). No toca nada.
 - `bin/rollback` — vuelve a la versión anterior a la desplegada; `bin/rollback v2026.11.22-1` a esa versión.
   Reinicia el servicio, pasa la sonda y avisa a Ultron (bandeja → buzón → push al móvil; si la flota no
   responde, sigue igual).
