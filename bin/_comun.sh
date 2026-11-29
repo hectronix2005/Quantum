@@ -15,6 +15,12 @@ BANDEJA="${QFM_BANDEJA:-$HOME/RubymineProjects/Ultron/monitor/bandeja.sh}"
 BUZON="${QFM_BUZON:-$HOME/RubymineProjects/Ultron/monitor/carta-a-tmux.sh}"
 QFM_AVISOS="${QFM_AVISOS:-1}"   # 0 = sin cartas ni push (pruebas)
 
+# systemctl --user necesita el bus de la sesión del usuario. Desde cron, ssh o una sesión de
+# agente sin esas variables falla con «Failed to connect to bus», y un rollback se quedaría a
+# medias (checkout hecho, servicio sin reiniciar). Se ponen las de la sesión si faltan.
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}"
+
 info()  { printf '[%s] %s\n' "$(date '+%F %T')" "$*"; }
 aviso() { printf '[%s] AVISO: %s\n' "$(date '+%F %T')" "$*" >&2; }
 error() { printf '[%s] ERROR: %s\n' "$(date '+%F %T')" "$*" >&2; }
@@ -96,6 +102,9 @@ dependencias() {
 }
 
 reiniciar() { systemctl --user restart "$QFM_UNIT"; }
+
+# ¿Se puede hablar con el servicio? (lo usa --seco para no descubrirlo en plena emergencia)
+servicio_alcanzable() { systemctl --user is-active "$QFM_UNIT" >/dev/null 2>&1; }
 
 # sonda <commit esperado>: espera un 200 en /up. Si la respuesta trae «revision» (versiones con
 # /up propio) exige que sea la esperada; las versiones antiguas responden 200 con el HTML.
