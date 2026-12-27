@@ -15,6 +15,9 @@ BANDEJA="${QFM_BANDEJA:-$HOME/RubymineProjects/Ultron/monitor/bandeja.sh}"
 BUZON="${QFM_BUZON:-$HOME/RubymineProjects/Ultron/monitor/carta-a-tmux.sh}"
 QFM_AVISOS="${QFM_AVISOS:-1}"   # 0 = sin cartas ni push (pruebas)
 
+# «systemctl --user» necesita XDG_RUNTIME_DIR; las shells de agentes, cron o algunos ssh no la traen.
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
 info()  { printf '[%s] %s\n' "$(date '+%F %T')" "$*"; }
 aviso() { printf '[%s] AVISO: %s\n' "$(date '+%F %T')" "$*" >&2; }
 error() { printf '[%s] ERROR: %s\n' "$(date '+%F %T')" "$*" >&2; }
@@ -96,6 +99,9 @@ dependencias() {
 }
 
 reiniciar() { systemctl --user restart "$QFM_UNIT"; }
+
+# Comprueba, sin tocar nada, que se puede hablar con systemd y que el servicio existe.
+servicio_accesible() { systemctl --user cat "$QFM_UNIT" >/dev/null; }
 
 # sonda <commit esperado>: espera un 200 en /up. Si la respuesta trae «revision» (versiones con
 # /up propio) exige que sea la esperada; las versiones antiguas responden 200 con el HTML.

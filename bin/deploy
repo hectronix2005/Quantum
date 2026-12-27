@@ -27,6 +27,8 @@ main() {
     error "$QFM_DIR tiene cambios sin commitear; no se despliega"; g status --short >&2; exit 1
   fi
 
+  servicio_accesible || { error "no se puede acceder al servicio $QFM_UNIT con «systemctl --user»; no se despliega"; exit 1; }
+
   timeout 120 git -C "$QFM_DIR" fetch -q origin --tags || { error "no se pudo traer origin"; exit 1; }
   local previo nuevo previa
   previo="$(g rev-parse HEAD)"
