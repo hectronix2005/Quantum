@@ -73,6 +73,13 @@ main() {
     exit 3
   fi
 
+  # Antes de cambiar el código: sin systemd no se podría reiniciar y el disco quedaría
+  # en una versión distinta de la que está corriendo.
+  if ! servicio_accesible; then
+    error "no se puede acceder al servicio $QFM_UNIT con «systemctl --user» (¿otra máquina u otro usuario?)"
+    exit 1
+  fi
+
   if [[ "$destino" == "$actual" ]]; then
     info "producción ya está en $objetivo"; [[ -n "$seco" ]] && exit 0
     sonda "$destino"; exit $?
